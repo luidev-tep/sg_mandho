@@ -173,3 +173,34 @@ def test_cors_strips_trailing_slash_from_url_frontend():
         else:
             os.environ["URL_FRONTEND"] = saved_url
         importlib.reload(app_module)
+
+
+def test_cors_allows_multiple_comma_separated_origins():
+    import app as app_module
+
+    saved_url = os.environ.get("URL_FRONTEND")
+    os.environ["URL_FRONTEND"] = (
+        "https://calm-cliff-0731c9010.3.azurestaticapps.net, https://sg.mandho.com/"
+    )
+    try:
+        reloaded = importlib.reload(app_module)
+        client = reloaded.app.test_client()
+        for origin in (
+            "https://calm-cliff-0731c9010.3.azurestaticapps.net",
+            "https://sg.mandho.com",
+        ):
+            resp = client.options(
+                "/api/security/login/",
+                headers={
+                    "Origin": origin,
+                    "Access-Control-Request-Method": "POST",
+                    "Access-Control-Request-Headers": "Content-Type",
+                },
+            )
+            assert resp.headers.get("Access-Control-Allow-Origin") == origin
+    finally:
+        if saved_url is None:
+            os.environ.pop("URL_FRONTEND", None)
+        else:
+            os.environ["URL_FRONTEND"] = saved_url
+        importlib.reload(app_module)

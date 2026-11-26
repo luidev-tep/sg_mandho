@@ -124,7 +124,7 @@ resource "azurerm_container_app" "backend" {
       }
       env {
         name  = "URL_FRONTEND"
-        value = "https://${azurerm_static_web_app.frontend.default_host_name}"
+        value = join(",", concat(["https://${azurerm_static_web_app.frontend.default_host_name}"], var.frontend_additional_origins))
       }
       env {
         name  = "RECAPTCHA_ENABLED"
@@ -235,6 +235,10 @@ variable "operator_additional_ips" {
 variable "sql_admin_password" {
   type      = string
   sensitive = true
+}
+variable "frontend_additional_origins" {
+  type    = list(string)
+  default = ["https://sg.mandho.com"]
 }
 
 output "static_web_app_hostname" { value = azurerm_static_web_app.frontend.default_host_name }
